@@ -1,0 +1,78 @@
+# Cross-Corpus Speech Emotion Recognition Configuration
+
+data:
+  ravdess_dir: data/ravdess
+  cremad_dir: data/crema-d
+  sample_rate: 16000
+  max_duration: 6.0  # seconds
+  emotions:
+    - angry
+    - disgust
+    - fear
+    - happy
+    - neutral
+    - sad
+  num_classes: 6
+  n_folds: 5
+
+model:
+  backbone: facebook/wav2vec2-base
+  hidden_dim: 768
+  classifier_hidden: 256
+  dropout: 0.1
+  freeze_cnn: true
+  freeze_transformer_epochs: 5
+
+training:
+  batch_size: 16
+  epochs: 30
+  backbone_lr: 2.0e-5
+  head_lr: 1.0e-3
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  scheduler: cosine
+  focal_loss_gamma: 2.0
+  label_smoothing: 0.05
+  amp: true
+  gradient_clip: 1.0
+  seed: 42
+
+augmentation:
+  spec_augment: true
+  freq_mask_param: 27
+  time_mask_param: 100
+  num_freq_masks: 1
+  num_time_masks: 1
+  time_stretch: true
+  time_stretch_range: [0.8, 1.2]
+  noise_injection: true
+  noise_snr_range: [10, 40]
+
+evaluation:
+  cross_corpus: true
+  experiments:
+    - name: ravdess_cv
+      train: ravdess
+      test: ravdess
+      cv: true
+    - name: cremad_cv
+      train: cremad
+      test: cremad
+      cv: true
+    - name: ravdess_to_cremad
+      train: ravdess
+      test: cremad
+      cv: false
+    - name: cremad_to_ravdess
+      train: cremad
+      test: ravdess
+      cv: false
+    - name: combined_cv
+      train: combined
+      test: combined
+      cv: true
+
+output:
+  checkpoint_dir: checkpoints
+  results_dir: results
+  log_dir: results/logs
